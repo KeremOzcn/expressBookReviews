@@ -1,0 +1,5 @@
+DEMO_CREDENTIALS contains JSON for the disposable rubric-reader test account.
+
+$ curl -fsS -w '\nHTTP %{http_code}\n' -c "$COOKIE_JAR" -H 'Content-Type: application/json' -d "$DEMO_CREDENTIALS" 'http://127.0.0.1:5383/customer/login'
+{"message":"Login successful","username":"rubric-reader"}
+HTTP 200

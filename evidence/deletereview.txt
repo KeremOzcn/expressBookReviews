@@ -1,0 +1,7 @@
+$ curl -fsS -w '\nHTTP %{http_code}\n' -b "$COOKIE_JAR" -X DELETE 'http://127.0.0.1:5383/customer/auth/review/1'
+{"message":"Review deleted","reviews":{}}
+HTTP 200
+
+$ curl -fsS -w '\nHTTP %{http_code}\n' 'http://127.0.0.1:5383/review/1'
+{}
+HTTP 200

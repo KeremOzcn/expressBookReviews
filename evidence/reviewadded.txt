@@ -1,0 +1,7 @@
+$ curl -fsS -w '\nHTTP %{http_code}\n' -b "$COOKIE_JAR" -X PUT -H 'Content-Type: application/json' -d '{"review":"An absorbing portrayal of family, community, and change."}' 'http://127.0.0.1:5383/customer/auth/review/1'
+{"message":"Review added","reviews":{"rubric-reader":"An absorbing portrayal of family, community, and change."}}
+HTTP 200
+
+$ curl -fsS -w '\nHTTP %{http_code}\n' -b "$COOKIE_JAR" -X PUT -H 'Content-Type: application/json' -d '{"review":"A memorable story about tradition and the upheaval of colonial rule."}' 'http://127.0.0.1:5383/customer/auth/review/1'
+{"message":"Review updated","reviews":{"rubric-reader":"A memorable story about tradition and the upheaval of colonial rule."}}
+HTTP 200

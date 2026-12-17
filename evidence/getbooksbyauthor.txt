@@ -1,0 +1,3 @@
+$ curl -fsS -w '\nHTTP %{http_code}\n' 'http://127.0.0.1:5383/author/Unknown'
+{"4":{"author":"Unknown","title":"The Epic Of Gilgamesh","reviews":{}},"5":{"author":"Unknown","title":"The Book Of Job","reviews":{}},"6":{"author":"Unknown","title":"One Thousand and One Nights","reviews":{}},"7":{"author":"Unknown","title":"Njál's Saga","reviews":{}}}
+HTTP 200

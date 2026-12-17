@@ -1,0 +1,3 @@
+$ curl -fsS -w '\nHTTP %{http_code}\n' 'http://127.0.0.1:5383/isbn/1'
+{"author":"Chinua Achebe","title":"Things Fall Apart","reviews":{}}
+HTTP 200

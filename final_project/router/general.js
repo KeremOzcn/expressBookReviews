@@ -1,43 +1,72 @@
+// Adapted from the IBM Developer Skills Network expressBookReviews starter.
+const axios = require('axios');
 const express = require('express');
-let books = require("./booksdb.js");
-let isValid = require("./auth_users.js").isValid;
-let users = require("./auth_users.js").users;
-const public_users = express.Router();
+const { readCredentials } = require('./auth_users');
 
+function createPublicRouter(books, accounts) {
+  const router = express.Router();
 
-public_users.post("/register", (req,res) => {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
-});
+  router.post('/register', async (req, res) => {
+    const credentials = readCredentials(req.body);
+    if (!credentials) {
+      return res.status(400).json({
+        message: 'Use a 3–32 character username (letters, digits, dot, underscore or hyphen) and an 8–128 character password',
+      });
+    }
+    if (!await accounts.register(credentials)) {
+      return res.status(409).json({ message: 'Username already registered' });
+    }
+    return res.status(201).json({ message: 'User registered successfully', username: credentials.username });
+  });
 
-// Get the book list available in the shop
-public_users.get('/',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
-});
+  router.get('/', (_req, res) => res.json(books));
 
-// Get book details based on ISBN
-public_users.get('/isbn/:isbn',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
- });
-  
-// Get book details based on author
-public_users.get('/author/:author',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
-});
+  router.param('isbn', (req, res, next, isbn) => {
+    if (!Object.hasOwn(books, isbn)) return res.status(404).json({ message: 'Book not found' });
+    req.catalogBook = books[isbn];
+    return next();
+  });
 
-// Get all books based on title
-public_users.get('/title/:title',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
-});
+  router.get('/isbn/:isbn', (req, res) => res.json(req.catalogBook));
+  router.get('/review/:isbn', (req, res) => res.json(req.catalogBook.reviews));
 
-//  Get book review
-public_users.get('/review/:isbn',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
-});
+  function searchBy(field) {
+    return (req, res) => {
+      const value = req.params[field].trim().toLowerCase();
+      const matches = Object.fromEntries(
+        Object.entries(books).filter(([, book]) => book[field].toLowerCase() === value),
+      );
+      if (!Object.keys(matches).length) {
+        return res.status(404).json({ message: `No books found for that ${field}` });
+      }
+      return res.json(matches);
+    };
+  }
 
-module.exports.general = public_users;
+  router.get('/author/:author', searchBy('author'));
+  router.get('/title/:title', searchBy('title'));
+  return router;
+}
+
+function createBookClient(baseURL = 'http://127.0.0.1:5000') {
+  async function getBookData(path) {
+    try {
+      const { data } = await axios.get(path, { baseURL, timeout: 5000 });
+      return data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        throw new Error(error.response.data.message ?? 'Book not found', { cause: error });
+      }
+      throw new Error('The book review API could not return the requested books', { cause: error });
+    }
+  }
+
+  return {
+    getAllBooks: () => getBookData('/'),
+    getBooksByISBN: (isbn) => getBookData(`/isbn/${encodeURIComponent(isbn)}`),
+    getBooksByAuthor: (author) => getBookData(`/author/${encodeURIComponent(author)}`),
+    getBooksByTitle: (title) => getBookData(`/title/${encodeURIComponent(title)}`),
+  };
+}
+
+module.exports = { createBookClient, createPublicRouter };
